@@ -144,6 +144,7 @@ end
 
 -- mode: true iff this function is called from hpack_filter
 local set_box_stack_level
+local ltjp = {}
 do
 local ltjs_report_stack_level = ltjs.report_stack_level
 local ltjf_font_metric_table  = ltjf.font_metric_table
@@ -164,12 +165,14 @@ function set_box_stack_level(head, mode)
    end
    ltjs_report_stack_level(getcount(cnt_stack) + box_set)
    for _,p  in pairs(wtd) do node_free(p) end
+   ltjp.ja_glyph_found = false
    if not head then return head end
-   local skip
+   local skip, found
    if ltjs.list_dir == dir_tate then
       for p in traverse_id(id_glyph, to_direct(head)) do
          if p==skip then skip = nil
          elseif getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
+            found = true
             local pc = ltjs_orig_char_table[p] or getchar(p)
             local pf = ltjf_replace_altfont(attr_curtfnt, pc, p)
             if ltjf_font_metric_table[pf].vert_activated then
@@ -185,6 +188,7 @@ function set_box_stack_level(head, mode)
       for p in traverse_id(id_glyph, to_direct(head)) do
          if p==skip then skip = nil
          elseif getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
+            found = true
             local pf = ltjf_replace_altfont(attr_curjfnt, ltjs_orig_char_table[p] or getchar(p), p)
             local q = node_next(p)
             if q and getid(q)==id_glyph and is_ucs_var_sel(getchar(q)) then
@@ -193,6 +197,7 @@ function set_box_stack_level(head, mode)
          end
       end
    end
+   ltjp.ja_glyph_found = found
    return head
 end
 end
@@ -207,7 +212,6 @@ ltjb.add_to_callback('pre_linebreak_filter',
       return set_box_stack_level(head, false)
    end, 'ltj.set_stack_level', 1)
 
-luatexja.pretreat = {
-   set_box_stack_level = set_box_stack_level,
-   orig_char_table = orig_char_table,
-}
+ltjp.set_box_stack_level = set_box_stack_level
+ltjp.orig_char_table = orig_char_table
+luatexja.pretreat = ltjp

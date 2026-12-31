@@ -137,6 +137,7 @@ load_module 'pretreat';  local ltjp = luatexja.pretreat
 load_module 'setwidth';  local ltjw = luatexja.setwidth
 load_module 'jfmglue';   local ltjj = luatexja.jfmglue -- +1 glue +1 gs +1 attr_list
 load_module 'math';      local ltjm = luatexja.math
+load_module 'fastshape'
 load_module 'base';      local ltjb = luatexja.base
 
 local attr_jchar_class = luatexbase.attributes['ltj@charclass']
